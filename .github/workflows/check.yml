@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "2-59/10 * * * *"   # every 10 minutes (GitHub may run it a few minutes late)
   workflow_dispatch:
+    inputs:
+      test:
+        description: "Send a test alert instead of checking"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -19,6 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check stock and alert
-        run: python3 stock_watch.py
+        run: python3 stock_watch.py ${{ inputs.test && '--test' || '' }}
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          TZ: America/Chicago

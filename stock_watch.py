@@ -21,7 +21,7 @@ from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-TOPIC = os.environ.get("NTFY_TOPIC") or (HERE / "topic.txt").read_text().strip()
+TOPIC = (os.environ.get("NTFY_TOPIC") or (HERE / "topic.txt").read_text()).strip()
 IN_CLOUD = os.environ.get("GITHUB_ACTIONS") == "true"
 STATE_FILE = HERE / "state.json"
 LOG_FILE = HERE / "log.txt"
@@ -112,7 +112,8 @@ def load_state():
 
 def main():
     if "--test" in sys.argv:
-        push("Stock watcher test", "Restock alerts are working. You'll get one every 30 minutes while an item is in stock.", priority=5)
+        where = "GitHub (runs even when your PC is off)" if IN_CLOUD else "your PC"
+        push("Stock watcher test", f"Restock alerts from {where} are working. You'll get one every 30 minutes while an item is in stock.", priority=5)
         print("test push sent")
         return
 
