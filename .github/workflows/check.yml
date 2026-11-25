@@ -1,0 +1,24 @@
+name: Restock check
+
+on:
+  schedule:
+    - cron: "2-59/10 * * * *"   # every 10 minutes (GitHub may run it a few minutes late)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: restock-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check stock and alert
+        run: python3 stock_watch.py
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
