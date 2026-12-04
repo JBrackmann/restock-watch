@@ -3,7 +3,7 @@
 
 Watches:
   - G.H. Bass Larson Weejuns penny loafer, Wine, 8.5 Wide
-  - Uniqlo Wool Blend Short Coat, Black, size M
+  (The Uniqlo black M coat was bought on 2026-12-04; its check function is kept for reuse.)
 
 Runs every 10 minutes from cron on the PC and on GitHub Actions (repo JBrackmann/restock-watch),
 so it keeps checking while the PC is off. While an item stays in stock it alerts again every
@@ -64,12 +64,6 @@ ITEMS = {
         "title": "Bass loafers back in stock",
         "message": "Larson Weejuns WINE 8.5 Wide is in stock. Tap to order.",
         "url": "https://www.ghbass.com/products/men-larson-weejuns-penny-loafer-wine",
-    },
-    "uniqlo_coat_black_m": {
-        "check": uniqlo_coat_black_m,
-        "title": "Uniqlo coat back in stock",
-        "message": "Wool Blend Short Coat BLACK size M is in stock. Tap to order before it sells out.",
-        "url": "https://www.uniqlo.com/us/en/products/E486818-000/00?colorDisplayCode=09&sizeDisplayCode=004",
     },
 }
 
