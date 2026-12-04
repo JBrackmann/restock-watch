@@ -16,8 +16,9 @@ so it keeps checking while the PC is off. While an item stays in stock it alerts
 import json
 import os
 import sys
+import urllib.error
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -28,6 +29,7 @@ LOG_FILE = HERE / "log.txt"
 UA = "Mozilla/5.0 (X11; Linux x86_64; rv:130.0) Gecko/20100101 Firefox/130.0"
 REALERT_MINUTES = 30       # while in stock, alert again this often
 FAIL_ALERT_AFTER = 12      # PC copy only: ~2 hours of failed checks before warning once
+BLOCK_PAUSE_HOURS = 3      # PC copy only: if a site blocks us (403/429), stop asking it for this long
 
 
 def fetch_json(url):
@@ -123,10 +125,19 @@ def main():
         s = state.setdefault(key, {})
         s.setdefault("fails", 0)
         s.setdefault("fail_alerted", False)
+        paused_until = s.get("paused_until")
+        if paused_until and not status_only and datetime.now() < datetime.fromisoformat(paused_until):
+            continue  # the site blocked us recently; give it a rest so the block can expire
         try:
             in_stock = item["check"]()
             s["fails"], s["fail_alerted"] = 0, False
+            s.pop("paused_until", None)
         except Exception as e:  # network hiccup, site change, or blocked request
+            if isinstance(e, urllib.error.HTTPError) and e.code in (403, 429):
+                if not IN_CLOUD and not status_only:
+                    s["paused_until"] = (datetime.now() + timedelta(hours=BLOCK_PAUSE_HOURS)).isoformat(timespec="minutes")
+                log(f"{key}: site is blocking checks from here (HTTP {e.code}); pausing {BLOCK_PAUSE_HOURS}h")
+                continue
             s["fails"] += 1
             log(f"{key}: CHECK FAILED ({s['fails']}x): {e!r}")
             if not status_only and not IN_CLOUD and s["fails"] >= FAIL_ALERT_AFTER and not s["fail_alerted"]:
